@@ -1,0 +1,117 @@
+'forge clean' running (wd: C:\Users\USER\PycharmProjects\EtherShield-main)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\USER\PycharmProjects\EtherShield-main)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+VulnerableWallet.withdraw() (src/VulnerableWallet.sol#11-20) sends eth to arbitrary user
+	Dangerous calls:
+	- (success,None) = address(msg.sender).call{value: amount}() (src/VulnerableWallet.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in VulnerableDoS.distribute() (src/VulnerableDoS.sol#18-30):
+	External calls:
+	- (success,None) = address(user).call{value: amount}() (src/VulnerableDoS.sol#24)
+	State variables written after the call(s):
+	- balances[user] = 0 (src/VulnerableDoS.sol#27)
+	VulnerableDoS.balances (src/VulnerableDoS.sol#6) can be used in cross function reentrancies:
+	- VulnerableDoS.balances (src/VulnerableDoS.sol#6)
+	- VulnerableDoS.deposit() (src/VulnerableDoS.sol#8-16)
+	- VulnerableDoS.distribute() (src/VulnerableDoS.sol#18-30)
+Reentrancy in VulnerableVault.withdraw() (src/VulnerableVault.sol#11-22):
+	External calls:
+	- (success,None) = msg.sender.call{value: amount}() (src/VulnerableVault.sol#17)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/VulnerableVault.sol#21)
+	VulnerableVault.balances (src/VulnerableVault.sol#5) can be used in cross function reentrancies:
+	- VulnerableVault.balances (src/VulnerableVault.sol#5)
+	- VulnerableVault.deposit() (src/VulnerableVault.sol#7-9)
+	- VulnerableVault.withdraw() (src/VulnerableVault.sol#11-22)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: locked-ether
+Contract locking ether found:
+	Contract MaliciousContract (src/MaliciousContract.sol#8-20) has payable functions:
+	 - MaliciousContract.receive() (src/MaliciousContract.sol#19)
+	But does not have a function to withdraw the ether
+Contract locking ether found:
+	Contract SecureDEX (src/SecureDEX.sol#4-27) has payable functions:
+	 - SecureDEX.buy(uint256) (src/SecureDEX.sol#11-26)
+	But does not have a function to withdraw the ether
+Contract locking ether found:
+	Contract VulnerableDEX (src/VulnerableDEX.sol#4-25) has payable functions:
+	 - VulnerableDEX.buy() (src/VulnerableDEX.sol#11-24)
+	But does not have a function to withdraw the ether
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#contracts-that-lock-ether
+INFO:Detectors:
+Detector: tx-origin
+VulnerableWallet.withdraw() (src/VulnerableWallet.sol#11-20) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,Not owner) (src/VulnerableWallet.sol#13)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: calls-loop
+VulnerableDoS.distribute() (src/VulnerableDoS.sol#18-30) has external calls inside a loop: (success,None) = address(user).call{value: amount}() (src/VulnerableDoS.sol#24)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in SecureVault.withdraw() (src/SecureVault.sol#18-33):
+	External calls:
+	- (success,None) = address(msg.sender).call{value: amount}() (src/SecureVault.sol#28)
+	Event emitted after the call(s):
+	- Withdrawal(msg.sender,amount) (src/SecureVault.sol#32)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+SecureSignature.claim(uint256,uint256,bytes) (src/SecureSignature.sol#22-28) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= deadline,Signature expired) (src/SecureSignature.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+VulnerableSignature.splitSignature(bytes) (src/VulnerableSignature.sol#31-39) uses assembly
+	- INLINE ASM (src/VulnerableSignature.sol#34-38)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SecureDoS.withdraw() (src/SecureDoS.sol#13-24):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/SecureDoS.sol#21)
+Low level call in SecureSignature.claim(uint256,uint256,bytes) (src/SecureSignature.sol#22-28):
+	- (success,None) = msg.sender.call{value: amount}() (src/SecureSignature.sol#26)
+Low level call in SecureVault.withdraw() (src/SecureVault.sol#18-33):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/SecureVault.sol#28)
+Low level call in SecureWallet.withdraw() (src/SecureWallet.sol#11-20):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/SecureWallet.sol#17)
+Low level call in VulnerableDoS.distribute() (src/VulnerableDoS.sol#18-30):
+	- (success,None) = address(user).call{value: amount}() (src/VulnerableDoS.sol#24)
+Low level call in VulnerableVault.withdraw() (src/VulnerableVault.sol#11-22):
+	- (success,None) = msg.sender.call{value: amount}() (src/VulnerableVault.sol#17)
+Low level call in VulnerableWallet.withdraw() (src/VulnerableWallet.sol#11-20):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/VulnerableWallet.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: missing-inheritance
+SecureDoS (src/SecureDoS.sol#4-25) should inherit from IVulnerableDoS (src/DoSAttacker.sol#4-6)
+SecureDoS (src/SecureDoS.sol#4-25) should inherit from IWallet (src/MaliciousContract.sol#4-6)
+SecureVault (src/SecureVault.sol#4-34) should inherit from IVulnerableDoS (src/DoSAttacker.sol#4-6)
+SecureVault (src/SecureVault.sol#4-34) should inherit from IWallet (src/MaliciousContract.sol#4-6)
+SecureWallet (src/SecureWallet.sol#4-23) should inherit from IWallet (src/MaliciousContract.sol#4-6)
+VulnerableDoS (src/VulnerableDoS.sol#4-31) should inherit from IVulnerableDoS (src/DoSAttacker.sol#4-6)
+VulnerableSignature (src/VulnerableSignature.sol#4-40) should inherit from IVulnerableDoS (src/DoSAttacker.sol#4-6)
+VulnerableVault (src/VulnerableVault.sol#4-27) should inherit from IVulnerableDoS (src/DoSAttacker.sol#4-6)
+VulnerableVault (src/VulnerableVault.sol#4-27) should inherit from IWallet (src/MaliciousContract.sol#4-6)
+VulnerableWallet (src/VulnerableWallet.sol#4-23) should inherit from IWallet (src/MaliciousContract.sol#4-6)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < users.length (src/VulnerableDoS.sol#19) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Detectors:
+Detector: immutable-states
+Attacker.vault (src/Attacker.sol#7) should be immutable 
+DoSAttacker.target (src/DoSAttacker.sol#9) should be immutable 
+MaliciousContract.wallet (src/MaliciousContract.sol#9) should be immutable 
+SecureAttacker.vault (src/SecureAttacker.sol#7) should be immutable 
+SecureWallet.owner (src/SecureWallet.sol#5) should be immutable 
+VulnerableSignature.signer (src/VulnerableSignature.sol#5) should be immutable 
+VulnerableWallet.owner (src/VulnerableWallet.sol#5) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (32 contracts with 102 detectors), 36 result(s) found
